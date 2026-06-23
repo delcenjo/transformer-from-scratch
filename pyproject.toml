@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "char-transformer"
 version = "0.1.0"
-description = "A small GPT-style character-level language model implemented from scratch in PyTorch"
+description = "A small GPT-style language model and a byte-pair tokenizer implemented from scratch in PyTorch"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

@@ -3,6 +3,7 @@
 ![CI](https://github.com/delcenjo/transformer-from-scratch/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 A small GPT-style language model built from scratch in PyTorch. The transformer
 internals (multi-head self-attention, causal masking, residual blocks and
