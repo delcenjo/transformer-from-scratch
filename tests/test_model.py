@@ -1,12 +1,14 @@
 import pytest
 import torch
 
-from chartransformer.data import CharDataset, get_batch
+from chartransformer.data import get_batch
 from chartransformer.model import GPT, GPTConfig
 
 
-def small_config():
-    return GPTConfig(vocab_size=16, block_size=8, n_layer=2, n_head=2, n_embd=16, dropout=0.0)
+def small_config(**overrides):
+    base = dict(vocab_size=16, block_size=8, n_layer=2, n_head=2, n_embd=16, dropout=0.0)
+    base.update(overrides)
+    return GPTConfig(**base)
 
 
 def test_forward_shapes():
@@ -36,6 +38,14 @@ def test_n_embd_must_divide_n_head():
         GPT(GPTConfig(vocab_size=10, n_head=3, n_embd=16))
 
 
+def test_runs_without_positional_embeddings():
+    config = small_config(use_position=False)
+    model = GPT(config)
+    idx = torch.randint(0, config.vocab_size, (2, config.block_size))
+    logits, _ = model(idx, idx)
+    assert logits.shape == (2, config.block_size, config.vocab_size)
+
+
 def test_generate_extends_sequence():
     config = small_config()
     model = GPT(config).eval()
@@ -44,15 +54,10 @@ def test_generate_extends_sequence():
     assert out.shape == (1, 6)
 
 
-def test_dataset_roundtrip():
-    dataset = CharDataset("hello world")
-    assert dataset.decode(dataset.encode("hello")) == "hello"
-
-
-def test_get_batch_shapes():
-    dataset = CharDataset("abcdefghijklmnopqrstuvwxyz" * 5)
-    x, y = get_batch(dataset.data, block_size=4, batch_size=3)
+def test_get_batch_shapes_and_shift():
+    data = torch.arange(200)
+    x, y = get_batch(data, block_size=4, batch_size=3)
     assert x.shape == (3, 4)
     assert y.shape == (3, 4)
-    # y is x shifted by one position
+    # y is x shifted by one position (next-token targets)
     assert torch.equal(x[:, 1:], y[:, :-1])

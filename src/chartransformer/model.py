@@ -23,6 +23,7 @@ class GPTConfig:
     n_head: int = 4
     n_embd: int = 128
     dropout: float = 0.1
+    use_position: bool = True
 
 
 class SelfAttention(nn.Module):
@@ -110,8 +111,10 @@ class GPT(nn.Module):
 
     def forward(self, idx: torch.Tensor, targets: torch.Tensor | None = None):
         batch, seq = idx.shape
-        positions = torch.arange(seq, device=idx.device)
-        x = self.token_embedding(idx) + self.position_embedding(positions)
+        x = self.token_embedding(idx)
+        if self.config.use_position:
+            positions = torch.arange(seq, device=idx.device)
+            x = x + self.position_embedding(positions)
         x = self.drop(x)
         for block in self.blocks:
             x = block(x)

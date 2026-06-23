@@ -1,8 +1,4 @@
-"""Character-level dataset utilities.
-
-The vocabulary is simply the set of distinct characters in the text. Each
-character maps to an integer, so a string becomes a 1D tensor of indices.
-"""
+"""Dataset helpers: turn text into a tensor of token ids and sample batches."""
 
 from __future__ import annotations
 
@@ -11,27 +7,17 @@ from pathlib import Path
 import torch
 
 
-class CharDataset:
-    def __init__(self, text: str):
-        chars = sorted(set(text))
-        self.vocab_size = len(chars)
-        self.stoi = {ch: i for i, ch in enumerate(chars)}
-        self.itos = {i: ch for ch, i in self.stoi.items()}
-        self.data = torch.tensor(self.encode(text), dtype=torch.long)
+def load_text(path: str | Path) -> str:
+    return Path(path).read_text(encoding="utf-8")
 
-    @classmethod
-    def from_file(cls, path: str | Path) -> "CharDataset":
-        return cls(Path(path).read_text(encoding="utf-8"))
 
-    def encode(self, text: str) -> list[int]:
-        return [self.stoi[ch] for ch in text]
+def encode_text(text: str, tokenizer) -> torch.Tensor:
+    return torch.tensor(tokenizer.encode(text), dtype=torch.long)
 
-    def decode(self, indices) -> str:
-        return "".join(self.itos[int(i)] for i in indices)
 
-    def split(self, train_fraction: float = 0.9):
-        cut = int(train_fraction * len(self.data))
-        return self.data[:cut], self.data[cut:]
+def split(data: torch.Tensor, train_fraction: float = 0.9):
+    cut = int(train_fraction * len(data))
+    return data[:cut], data[cut:]
 
 
 def get_batch(data: torch.Tensor, block_size: int, batch_size: int, device: str = "cpu"):
