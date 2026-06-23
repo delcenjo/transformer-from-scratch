@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "char-transformer"
+version = "0.1.0"
+description = "A small GPT-style character-level language model implemented from scratch in PyTorch"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["torch"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+char-transformer-train = "chartransformer.train:main"
+char-transformer-generate = "chartransformer.generate:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
